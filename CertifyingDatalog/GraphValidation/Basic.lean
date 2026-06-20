@@ -51,7 +51,7 @@ namespace PreGraph
             | inr v_not_in_pg =>
               simp only [beq_iff_eq] at hl
               cases hl with
-              | inl hl => apply Or.inr; constructor; simp only at v_not_in_pg; exact v_not_in_pg; apply Or.inl; apply Eq.symm; exact hl
+              | inl hl => apply Or.inr; constructor; exact v_not_in_pg; apply Or.inl; apply Eq.symm; exact hl
               | inr _ => contradiction
         | inr hr =>
           unfold add_vertex at hr
@@ -64,7 +64,7 @@ namespace PreGraph
           · rw [Std.HashMap.mem_insert] at hr
             cases Decidable.em (v ∈ pg) with
             | inl v_in_pg => apply Or.inl; exact v_in_pg
-            | inr v_not_in_pg => apply Or.inr; constructor; simp at v_not_in_pg; exact v_not_in_pg; apply Or.inr; exact hr.right
+            | inr v_not_in_pg => apply Or.inr; constructor; exact v_not_in_pg; apply Or.inr; exact hr.right
       · intro h
         cases h with
         | inl hl =>
@@ -235,8 +235,7 @@ namespace PreGraph
               apply Or.inr
               apply Or.inr
               constructor
-              · simp only at not_mem
-                apply not_mem
+              · apply not_mem
               · constructor
                 · apply a_neq_v
                 · apply hrr

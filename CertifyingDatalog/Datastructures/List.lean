@@ -24,18 +24,18 @@ namespace List
 
   lemma mapExceptUnit_error {l: List A} {f: A → Except B Unit} {b : B}
     (h: mapExceptUnit l f = Except.error b) : ∃ a ∈ l, f a = Except.error b := by
-  induction l with
-  | nil => simp[mapExceptUnit] at h
-  | cons hd tl ih =>
-    simp only [mapExceptUnit] at h
-    split at h
-    · rename_i h
-      simp
-      right
-      apply ih h
-    · rename_i e b h'
-      use hd
-      simp [h', h]
+    induction l with
+    | nil => simp[mapExceptUnit] at h
+    | cons hd tl ih =>
+      simp only [mapExceptUnit] at h
+      split at h
+      · rename_i h
+        simp
+        right
+        apply ih h
+      · rename_i e b h'
+        use hd
+        simp [h', h]
 
   def mapExcept.go (f: A → Except B C) (l: List A) (curr: List C): Except B (List C) :=
     match l with
@@ -83,10 +83,10 @@ namespace List
 
   lemma mem_foldl_union {A : Type u} {B : Type v} [DecidableEq B] (l: List A) (f: A → Finset B) (init: Finset B) (b:B):
     b ∈ foldl_union f init l ↔ b ∈ init ∨ ∃ (a:A), a ∈ l ∧ b ∈ f a := by
-  unfold foldl_union
-  induction l generalizing init with
-  | nil => simp
-  | cons hd tl ih => simp [ih, or_assoc]
+    unfold foldl_union
+    induction l generalizing init with
+    | nil => simp
+    | cons hd tl ih => simp [ih, or_assoc]
 
   lemma subset_foldl_union {A : Type u} {B : Type v} [DecidableEq B] (l: List A) (f: A → Finset B) (init: Finset B): init ⊆ foldl_union f init l := by
     unfold foldl_union

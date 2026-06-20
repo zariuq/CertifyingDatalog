@@ -78,7 +78,7 @@ namespace Grounding
       simp only [List.getElem_map, Function.comp_apply]
       rw [applyAtom'_on_GroundAtom_unchanged]
 
-    lemma applyPartialGroundRule_eq_apply_only_ungrounded' (g : Grounding τ) (pgr : PartialGroundRule τ) :
+  lemma applyPartialGroundRule_eq_apply_only_ungrounded' (g : Grounding τ) (pgr : PartialGroundRule τ) :
     g.applyRule' pgr.toRule = { head := g.applyAtom' pgr.head, body := pgr.groundedBody ++ pgr.ungroundedBody.map g.applyAtom'} := by
     rw [← applyPartialGroundRule_eq_apply_only_ungrounded]
     simp [applyPartialGroundRule]

@@ -434,7 +434,7 @@ namespace Walk
       rw [List.getLast_eq_getElem] at applied_takeUntil_getLast_is_target
       rw [applied_takeUntil_getLast_is_target]
 
-    theorem drop_until_isWalk_of_isWalk {G : Graph A} {w : Walk G} {a : A} :
+  theorem drop_until_isWalk_of_isWalk {G : Graph A} {w : Walk G} {a : A} :
       (List.drop_until w.1 a).isWalk G := by
     suffices ∀ (l : List A), l.isWalk G → (List.drop_until l a).isWalk G from this w.1 w.2
     intro l h
