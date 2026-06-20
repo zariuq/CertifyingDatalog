@@ -691,8 +691,8 @@ section Dfs
             f
             HashSet.emptyWithCapacity
 
-          rw [heq] at foldl_ok
           rename_i set
+          rw [show G.vertices.attach.foldl_except f (Except.ok HashSet.emptyWithCapacity) = Except.ok set from heq] at foldl_ok
           have set_ok: (Except.ok set : Except String (HashSet A)).isOk = true := by
             simp [Except.isOk, Except.toBool]
 

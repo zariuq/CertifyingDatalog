@@ -275,13 +275,13 @@ namespace Walk
       rw [contra] at neq
       simp at neq
     rw [← List.getElem_zero this]
-    rw [← List.getElem_zero this2]
-    unfold Walk.tail
-    rw [List.tail_getElem w.val this 0]
-    · apply w.prop.right 1 (by simp)
-    · rw [← List.length_tail]
-      unfold tail at this2
-      exact this2
+    have h1 : 1 < w.val.length := by
+      have : 0 < w.val.tail.length := this2
+      rw [List.length_tail] at this; omega
+    have hrhs : (w.tail.val.head neq) = w.val[1]'h1 := by
+      rw [List.head_eq_getElem]; exact List.getElem_tail (l := w.val) (i := 0) this2
+    rw [hrhs]
+    apply w.prop.right 1 (by simp)
 
   def take {G : Graph A} (walk : Walk G) (n : Nat) : Walk G := ⟨walk.val.take n, by
     have prop := walk.prop
