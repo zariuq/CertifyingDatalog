@@ -12,7 +12,7 @@ abbrev Interpretation (τ: Signature)
 := Set (GroundAtom τ)
 
 abbrev ProofTreeSkeleton (τ: Signature)
-:= Tree (GroundAtom τ)
+:= CDTree (GroundAtom τ)
 
 variable {τ : Signature}
 
@@ -29,7 +29,7 @@ def ProofTreeSkeleton.isValid (t: ProofTreeSkeleton τ) (kb : KnowledgeBase τ):
   match t with
   | .node a l =>
     (∃ (r: Rule τ) (g: Grounding τ),  r ∈ kb.prog
-      ∧ g.applyRule' r = {head:= a, body:= l.map Tree.root}
+      ∧ g.applyRule' r = {head:= a, body:= l.map CDTree.root}
       ∧ l.attach.Forall (fun ⟨st, _h⟩ => isValid st kb))
     ∨ (l = [] ∧ kb.db.contains a)
 
@@ -45,7 +45,7 @@ namespace ProofTree
   def node {kb : KnowledgeBase τ} (a : GroundAtom τ) (l : List (ProofTree kb))
     (a_valid : (∃ (r: Rule τ) (g: Grounding τ), r ∈ kb.prog ∧ g.applyRule' r = {head:= a, body := l.map root}) ∨ (l = [] ∧ kb.db.contains a)) : ProofTree kb :=
     {
-      tree := Tree.node a (l.map ProofTree.tree)
+      tree := CDTree.node a (l.map ProofTree.tree)
       isValid := by
         unfold ProofTreeSkeleton.isValid
         cases a_valid with
@@ -86,14 +86,14 @@ namespace KnowledgeBase
       cases eq : t.tree with
       | node a' l =>
         unfold ProofTree.elem at mem
-        unfold Tree.elem at mem
+        unfold CDTree.elem at mem
         simp only [eq, List.any_eq_true, List.mem_attach, true_and, Subtype.exists, exists_prop,
           Bool.decide_or, Bool.or_eq_true, decide_eq_true_eq] at mem
         cases mem with
         | inl mem =>
           use t
           unfold ProofTree.root
-          unfold Tree.root
+          unfold CDTree.root
           simp only [eq]
           apply Eq.symm
           exact mem
@@ -102,8 +102,8 @@ namespace KnowledgeBase
           specialize ih t'.height
           have height_t': t'.height < n := by
             rw [← h']
-            apply Tree.heightOfMemberIsSmaller
-            unfold Tree.member
+            apply CDTree.heightOfMemberIsSmaller
+            unfold CDTree.member
             simp only [eq]
             apply t'_t
           have valid_t': ProofTreeSkeleton.isValid t' kb := by
@@ -161,7 +161,7 @@ namespace KnowledgeBase
         simp only [true_and]
         rw [l_body]
     )
-    simp [ProofTree.root, Tree.root, ProofTree.node]
+    simp [ProofTree.root, CDTree.root, ProofTree.node]
 
   lemma dbElementsHaveProofTrees (kb : KnowledgeBase τ) : ∀ a, kb.db.contains a → ∃ (t: ProofTree kb), t.root = a := by
     intro a mem
@@ -170,7 +170,7 @@ namespace KnowledgeBase
       simp only [true_and]
       exact mem
     )
-    simp [ProofTree.root, Tree.root, ProofTree.node]
+    simp [ProofTree.root, CDTree.root, ProofTree.node]
   theorem proofTheoreticSemanticsIsModel [DecidableEq τ.constants] [DecidableEq τ.vars] [DecidableEq τ.relationSymbols] (kb: KnowledgeBase τ) : kb.proofTheoreticSemantics.models kb := by
     unfold Interpretation.models
     constructor
@@ -212,7 +212,7 @@ namespace KnowledgeBase
           unfold Interpretation.satisfiesRule at r_true
           have head_a: (g.applyRule' r).head = a := by
             unfold ProofTree.root at root_t
-            unfold Tree.root at root_t
+            unfold CDTree.root at root_t
             simp [eq] at root_t
             rw [← root_t, r_ground]
           rw [head_a] at r_true
@@ -237,15 +237,15 @@ namespace KnowledgeBase
           · unfold ProofTree.height
             simp
           · rw [← h']
-            apply Tree.heightOfMemberIsSmaller
-            unfold Tree.member
+            apply CDTree.heightOfMemberIsSmaller
+            unfold CDTree.member
             simp only [eq]
             apply t_x_l
         | inr dbCase =>
           rcases dbCase with ⟨_, contains⟩
           apply dbModel
           unfold ProofTree.root at root_t
-          unfold Tree.root at root_t
+          unfold CDTree.root at root_t
           simp only [eq] at root_t
           rw [root_t] at contains
           apply contains

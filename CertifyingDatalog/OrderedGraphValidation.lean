@@ -141,7 +141,7 @@ namespace OrderedProofGraph
       let j : Fin G.val.size := ⟨i.val, by apply lt_trans; apply G.prop root i.val i.prop; exact root.isLt⟩
       have _termination : j.val < root.val := by apply G.prop root j i.prop
       G.toProofTreeSkeleton valid j)
-    Tree.node current.fst next_trees
+    CDTree.node current.fst next_trees
   termination_by root
 
   lemma toProofTreeSkeleton_isValid (G : OrderedProofGraph τ) (kb : KnowledgeBase τ) (valid : G.isValid kb) (root : Fin G.val.size) : (G.toProofTreeSkeleton valid root).isValid kb := by
@@ -165,7 +165,7 @@ namespace OrderedProofGraph
       · rw [r_apply]
         simp
         intro a _
-        simp only [Tree.root]
+        simp only [CDTree.root]
         unfold toProofTreeSkeleton
         simp only [Fin.getElem_fin]
       · rw [List.forall_iff_forall_mem]
@@ -191,7 +191,7 @@ namespace OrderedProofGraph
     unfold toProofTree
     unfold toProofTreeSkeleton
     unfold ProofTree.root
-    unfold Tree.root
+    unfold CDTree.root
     simp only [Fin.getElem_fin]
     exact h
 end OrderedProofGraph

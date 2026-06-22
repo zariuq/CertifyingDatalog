@@ -6,8 +6,8 @@ import CertifyingDatalog.GraphValidation.Dfs
 variable {A: Type u} [DecidableEq A] [Hashable A]
 
 namespace Graph
-  def toTree_of_acyclic (G : Graph A) (root : {a : A // a ∈ G.vertices}) (acyclic : G.isAcyclic) : Tree A :=
-    Tree.node root ((G.predecessors root).attach.map (fun ⟨node, node_mem⟩ =>
+  def toTree_of_acyclic (G : Graph A) (root : {a : A // a ∈ G.vertices}) (acyclic : G.isAcyclic) : CDTree A :=
+    CDTree.node root ((G.predecessors root).attach.map (fun ⟨node, node_mem⟩ =>
       have _termination : (G.verticesThatReach node).card < (G.verticesThatReach root).card := by
         apply Finset.card_lt_card
         apply verticesThatReachPredStrictSubsetReachSelfIfAcyclic
@@ -18,7 +18,7 @@ namespace Graph
 
   lemma toTree_root_is_root (G : Graph A) (root : {a : A // a ∈ G.vertices}) (acyclic : G.isAcyclic) : (G.toTree_of_acyclic root acyclic).root = root := by
     unfold toTree_of_acyclic
-    unfold Tree.root
+    unfold CDTree.root
     simp
 
   variable {τ: Signature} [DecidableEq τ.vars] [DecidableEq τ.constants] [DecidableEq τ.relationSymbols] [Hashable τ.constants] [Hashable τ.vars] [Hashable τ.relationSymbols]

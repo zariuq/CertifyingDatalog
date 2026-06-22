@@ -190,7 +190,7 @@ namespace InputTree
       (children.attach.mapExcept (fun ⟨t, _t_mem_required_for_termination⟩ =>
         t.toProofTreeSkeleton helper
       )).map (fun ts =>
-        Tree.node root ts
+        CDTree.node root ts
       )
 end InputTree
 

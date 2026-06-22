@@ -160,7 +160,7 @@ namespace ProofTreeSkeleton
             else
               (checkRuleMatch m {head:= a, body := []}).map (fun _ => ())
       else
-        (checkRuleMatch m {head:= a, body := l.map Tree.root}).bind (fun _ => (l.attach.mapExceptUnit (fun ⟨t, _h⟩ => checkValidity t m d)))
+        (checkRuleMatch m {head:= a, body := l.map CDTree.root}).bind (fun _ => (l.attach.mapExceptUnit (fun ⟨t, _h⟩ => checkValidity t m d)))
 
   lemma checkValidityOkIffIsValid [Inhabited τ.constants] {t: ProofTreeSkeleton τ} {kb: KnowledgeBase τ} : t.checkValidity kb.prog.toSymbolSequenceMap kb.db = Except.ok () ↔ t.isValid kb :=
   by
@@ -213,7 +213,7 @@ namespace ProofTreeSkeleton
           · simp only [reduceCtorEq, emptyL, false_and, or_false, false_iff, not_exists, not_and,
               forall_exists_index]
             rename_i checkRuleMatchResult
-            have checkRuleMatch': ¬ checkRuleMatch kb.prog.toSymbolSequenceMap { head := a, body := List.map Tree.root l } = Except.ok () := by
+            have checkRuleMatch': ¬ checkRuleMatch kb.prog.toSymbolSequenceMap { head := a, body := List.map CDTree.root l } = Except.ok () := by
               rw [checkRuleMatchResult]
               simp
             rw [checkRuleMatchOkIffExistsRule] at checkRuleMatch'
@@ -224,11 +224,11 @@ namespace ProofTreeSkeleton
           · rename_i e u h
             rw [checkRuleMatchOkIffExistsRule] at h
             simp only [emptyL, false_and, or_false]
-            have height : ∀ (t: Tree (GroundAtom τ)), t ∈ l → t.height < n := by
+            have height : ∀ (t: CDTree (GroundAtom τ)), t ∈ l → t.height < n := by
               simp only [← h_t]
               intro t ht
-              apply Tree.heightOfMemberIsSmaller
-              simp only [Tree.member]
+              apply CDTree.heightOfMemberIsSmaller
+              simp only [CDTree.member]
               exact ht
             constructor
             · intro h'

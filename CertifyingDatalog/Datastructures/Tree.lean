@@ -1,39 +1,39 @@
 import CertifyingDatalog.Datastructures.List
 
-inductive Tree (A: Type u)
-| node: A → List (Tree A) → Tree A
+inductive CDTree (A: Type u)
+| node: A → List (CDTree A) → CDTree A
 
-namespace Tree
+namespace CDTree
   variable {A: Type u}
 
-  def member (t1 t2: Tree A): Prop :=
+  def member (t1 t2: CDTree A): Prop :=
     match t1 with
     | .node _ l => t2 ∈ l
 
-  def elem  [DecidableEq A] (a: A) (t: Tree A): Bool  :=
+  def elem  [DecidableEq A] (a: A) (t: CDTree A): Bool  :=
     match t with
     | .node a' l => (a=a') ∨ List.any l.attach (fun ⟨x, _h⟩ => elem a x)
 
-  def elements (t: Tree A): List A :=
+  def elements (t: CDTree A): List A :=
     match t with
     | .node a l => List.foldl (fun x ⟨y,_h⟩ => x ++ elements y) [a] l.attach
 
-  def root: Tree A → A
+  def root: CDTree A → A
   | .node a _ => a
 
-  def children: Tree A → List A
+  def children: CDTree A → List A
   | .node _ l => List.map root l
 
-  def height (t : Tree A): ℕ :=
+  def height (t : CDTree A): ℕ :=
     match t with
     | .node a l => 1 + (l.attach.map (fun ⟨x, _h⟩ => height x)).max?.getD 0
 
-  lemma height_def (a: A) (l: List (Tree A)): (Tree.node a l).height = 1 + (l.map height).max?.getD 0 :=
+  lemma height_def (a: A) (l: List (CDTree A)): (CDTree.node a l).height = 1 + (l.map height).max?.getD 0 :=
   by
     unfold height
     simp
 
-  lemma heightOfMemberIsSmaller (t1 t2: Tree A) (mem: member t1 t2): height t2 < height t1 :=
+  lemma heightOfMemberIsSmaller (t1 t2: CDTree A) (mem: member t1 t2): height t2 < height t1 :=
   by
     cases t1 with
     | node a l =>
@@ -51,7 +51,7 @@ namespace Tree
         apply List.mem_map_of_mem
         exact mem
 
-  lemma elem_iff_memElements  [DecidableEq A] (t: Tree A) (a : A) : t.elem a = true ↔ a ∈ t.elements :=
+  lemma elem_iff_memElements  [DecidableEq A] (t: CDTree A) (a : A) : t.elem a = true ↔ a ∈ t.elements :=
   by
     fun_induction elem with
     | case1 a' l ih =>
@@ -60,4 +60,4 @@ namespace Tree
         List.foldl_append_eq_append, List.cons_append, List.nil_append, List.mem_cons,
         List.mem_flatten, List.mem_map, exists_exists_and_eq_and]
       grind
-end Tree
+end CDTree

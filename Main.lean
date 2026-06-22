@@ -14,7 +14,7 @@ section CollectTreeModels
     | cons hd tl ih =>
       unfold collectModel
       simp
-      rw [ih,Tree.elem_iff_memElements]
+      rw [ih, CDTree.elem_iff_memElements]
 
   lemma collectModelToSetIsSetOfTreesElements {helper: ParseArityHelper} (l: List (ProofTreeSkeleton helper.toSignature)): List.toSet (collectModel l) = {ga: GroundAtom helper.toSignature | ∃ t, t ∈ l ∧ t.elem ga} := by
     apply Set.ext
