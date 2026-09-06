@@ -165,9 +165,7 @@ namespace OrderedProofGraph
       · rw [r_apply]
         simp
         intro a _
-        simp only [CDTree.root]
-        unfold toProofTreeSkeleton
-        simp only [Fin.getElem_fin]
+        exact (congrArg CDTree.root (toProofTreeSkeleton.eq_def valid ⟨a, lt_trans (G.prop root a (by assumption)) root.isLt⟩)).symm
       · rw [List.forall_iff_forall_mem]
         simp only [Fin.getElem_fin, List.mem_attach, forall_const,
           Subtype.forall, List.mem_map, true_and, Subtype.exists, forall_exists_index]

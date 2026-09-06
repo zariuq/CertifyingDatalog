@@ -116,7 +116,8 @@ namespace Graph
   theorem checkValidityIsOkIffAcyclicAndAllValid (G : Graph (GroundAtom τ)) (kb : KnowledgeBase τ) :
     G.checkValidity kb.prog.toSymbolSequenceMap kb.db = Except.ok () ↔ G.isAcyclic ∧ ∀ a ∈ G.vertices, G.locallyValid_for_kb kb a := by
     unfold checkValidity
-    rw [dfs_semantics]
+    refine (dfs_semantics G
+      (fun node => G.check_local_validity kb.prog.toSymbolSequenceMap kb.db node)).trans ?_
     unfold NodeCondition.true
     simp only [and_congr_right_iff]
     intro _

@@ -67,20 +67,20 @@ section TermMatching
           apply extend_subset_self h
 
     lemma matchTermYieldsSubs [DecidableEq τ.vars] [DecidableEq τ.constants] {s: Substitution τ} {t: Term τ} {c: τ.constants} (h : (s.matchTerm t c).isSome) : ((s.matchTerm t c).get h).applyTerm t = c := by
-      simp only [matchTerm, decide_implies, dite_eq_ite, Bool.if_true_right, Bool.decide_eq_true,
-        Option.not_isSome] at h ⊢
       cases t with
       | constant c' =>
-        simp only [Option.get_ite]
-        cases Decidable.em (c = c') with
-        | inl eq =>
-          simp only [eq]
-          unfold applyTerm
-          simp
-        | inr neq =>
-          simp [neq] at h
+          by_cases equality : c = c'
+          · subst c'
+            simp [matchTerm, applyTerm]
+          · simp [matchTerm, equality] at h
       | variableDL v =>
-        simp [Option.filter, extend, applyTerm] at h ⊢
+          have accepted : ((s v).isNone || decide (s v = some c)) = true := by
+            simpa [matchTerm, extend] using h
+          have matched : s.matchTerm (.variableDL v) c = some (s.extend v c) := by
+            simp [matchTerm, Option.filter, extend, accepted]
+          have result := Option.get_of_eq_some h matched
+          exact (congrArg (fun replacement : Substitution τ =>
+            replacement.applyTerm (.variableDL v)) result).trans (by simp [applyTerm, extend])
 
     lemma matchTermIsMinimal [DecidableEq τ.vars] [DecidableEq τ.constants] {s: Substitution τ} {t: Term τ} {c: τ.constants} (h : (s.matchTerm t c).isSome) : ∀ s' : Substitution τ, s ⊆ s' ∧ s'.applyTerm t = c -> ((s.matchTerm t c).get h) ⊆ s' := by
       intro s' ⟨subset, apply_t⟩

@@ -243,7 +243,11 @@ section Dfs
       cond := state.cond
       stack := state.stack.prependPredecessor a (Walk.mem_predecessors_of_nonempty state.nonempty state.is_front h)
       fastStack := state.fastStack.insert a
-      stacks_eq := by simp [Walk.prependPredecessor, Walk.mem_walk_iff, ←state.stacks_eq]; grind
+      stacks_eq := by
+        intro node
+        change node ∈ a :: state.stack.1 ↔ node ∈ state.fastStack.insert a
+        simp only [List.mem_cons, HashSet.mem_insert]
+        exact or_congr (eq_comm.trans beq_iff_eq.symm) (state.stacks_eq node)
       nonempty := Walk.nonempty_prependPredecessor (Walk.mem_predecessors_of_nonempty state.nonempty state.is_front h)
       is_front := by simp [Walk.prependPredecessor]
 

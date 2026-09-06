@@ -70,7 +70,7 @@ namespace Walk
   @[simp]
   theorem mem_singleton {G : Graph A} {a y : A} {h : a ∈ G.vertices} :
       y ∈ Walk.singleton G a h ↔ y = a := by
-    simp [singleton, mem_walk_iff]
+    exact List.mem_singleton
 
   def isCycle {G: Graph A} (w : Walk G): Prop :=
     if h: w.val.length < 2
@@ -261,7 +261,12 @@ theorem mem_of_mem_successors {G : Graph A} {w : Walk G} {a : A} :
     rw [← List.getElem_zero this2]
     unfold Walk.tail
     simp only [List.getElem_tail, Nat.zero_add]
-    apply w.prop.right 1 (by simp)
+    have lengthBound : 1 < w.val.length := by
+      simp only [Walk.tail, List.length_tail] at this2
+      omega
+    have edge := w.prop.right 1 (by simp) lengthBound
+    have tailFirst := List.getElem_tail (l := w.val) (i := 0) (h := by simpa only [List.length_tail] using Nat.sub_pos_of_lt lengthBound)
+    exact (congrArg (fun target => w.val[0] ∈ G.predecessors target) tailFirst).mpr edge
 
   theorem take_walk {G : Graph A} {walk : Walk G} {n : ℕ} :
       (walk.1.take n).isWalk G := by
@@ -303,16 +308,17 @@ theorem mem_of_mem_successors {G : Graph A} {w : Walk G} {a : A} :
     rw [takeUntil_head_same]
 
   lemma takeUntil_getLast_is_target {G : Graph A} (w : Walk G) (a : A) (mem : a ∈ w.val) : (w.takeUntil a).val.getLast (by apply takeUnil_ne_of_ne; intro contra; rw [contra] at mem; simp at mem) = a := by
-    unfold takeUntil
-    rw [List.getLast_eq_getElem]
-    unfold Walk.take
-    rw [List.getElem_take]
-    simp [List.length_take_of_le (by
-      show w.val.idxOf a + 1 ≤ w.val.length
-      apply Nat.succ_le_of_lt
-      rw [List.idxOf_lt_length_iff]
-      exact mem
-    )]
+    have listResult (l : List A) (member : a ∈ l) :
+        (l.take (l.idxOf a + 1)).getLast (by
+          intro empty
+          have lengthZero := congrArg List.length empty
+          simp only [List.length_take, List.length_nil] at lengthZero
+          have positive := List.length_pos_of_mem member
+          omega) = a := by
+      rw [List.getLast_eq_getElem, List.getElem_take]
+      simp [List.length_take_of_le (Nat.succ_le_of_lt
+        (List.idxOf_lt_length_iff.mpr member)), member]
+    exact listResult w.val mem
 
   def concat {G: Graph A} (w1 w2: Walk G) (w1_neq : w1.val ≠ []) (w2_neq : w2.val ≠ []) (h : w1.val.getLast w1_neq = w2.val.head w2_neq) : Walk G := ⟨w1.val++w2.tail.1, by
     by_cases h' : w2.tail.1 = []
@@ -331,21 +337,23 @@ theorem mem_of_mem_successors {G : Graph A} {w : Walk G} {a : A} :
       · intro contra; unfold tail at h; simp [contra] at h
       · intro contra; simp [contra] at h
     )).isCycle := by
-    simp only [isCycle, prependPredecessor, List.length_cons, Fin.zero_eta, List.get_eq_getElem,
-      Fin.val_zero, List.getElem_cons_zero, Nat.pred_eq_sub_one, Nat.add_one_sub_one,
-      dite_then_false, not_lt, Nat.reduceLeDiff]
-    have : (w.tail.takeUntil (w.val.head neq)).val.length - 1 + 1 = (w.tail.takeUntil (w.val.head neq)).val.length := by
-      rw [Nat.sub_one_add_one_eq_of_pos]
-      apply List.length_pos_of_ne_nil
-      apply takeUnil_ne_of_ne
-      intro contra; rw [contra] at h; simp at h
-    have get_cons := @List.getElem_cons_succ _ (w.val.head neq) (w.tail.takeUntil (w.val.head neq)).val ((w.tail.takeUntil (w.val.head neq)).val.length - 1) (by rw [this]; simp)
-    use (by grind)
-    simp only [this] at get_cons
-    rw [get_cons]
-    have applied_takeUntil_getLast_is_target := w.tail.takeUntil_getLast_is_target (w.val.head neq) h
-    rw [← List.getLast_eq_getElem, applied_takeUntil_getLast_is_target]
-    grind
+    let cyclePrefix := w.tail.takeUntil (w.val.head neq)
+    have cyclePrefixNonempty : cyclePrefix.val ≠ [] :=
+      takeUnil_ne_of_ne w.tail (List.ne_nil_of_mem h) _
+    have last : cyclePrefix.val.getLast cyclePrefixNonempty = w.val.head neq :=
+      takeUntil_getLast_is_target w.tail _ h
+    have lengthPositive : 0 < cyclePrefix.val.length := List.length_pos_of_ne_nil cyclePrefixNonempty
+    unfold isCycle
+    split
+    · rename_i short
+      change cyclePrefix.val.length + 1 < 2 at short
+      omega
+    · have listResult (l : List A) (nonempty : l ≠ []) (a : A)
+          (last : l.getLast nonempty = a) :
+          a = (a :: l)[(a :: l).length - 1] := by
+        rw [← List.getLast_eq_getElem (h := by simp), List.getLast_cons nonempty]
+        exact last.symm
+      exact listResult cyclePrefix.val cyclePrefixNonempty (w.val.head neq) last
 
   theorem drop_until_isWalk_of_isWalk {G : Graph A} {w : Walk G} {a : A} :
       (List.drop_until w.1 a).isWalk G := by
@@ -516,6 +524,7 @@ namespace Graph
             simp only [eq]
             simp only [eq, List.getLast_singleton] at w_last_c
             simp [w_last_c]
+            rfl
         unfold Walk.concat
         simp only [this]
         unfold Walk.singleton
@@ -726,9 +735,13 @@ namespace Graph
     let w' := w.prependPredecessor b bmem
     have hw' : w'.1 ≠ [] := by simp[w', Walk.prependPredecessor]
     have hb' : b ∈ (w'.tail.takeUntil (w'.1.head hw')).predecessors := by
-      have := Walk.takeUnil_ne_of_ne w hw b
-      simpa [w', Walk.prependPredecessor, Walk.tail, Walk.predecessors, this,
-        List.head?_eq_some_head, Walk.takeUntil_head_same, hw, ha]
+      have sameTail : w'.tail = w := rfl
+      have sameHead : w'.1.head hw' = b := rfl
+      have membership : b ∈ (w.takeUntil b).predecessors := by
+        rw [Walk.takeUntil_predecessors_same w hw b]
+        exact bmem
+      exact (show b ∈ (w'.tail.takeUntil (w'.1.head hw')).predecessors from
+        sameTail ▸ sameHead ▸ membership)
     have := Walk.isCycle_of_head_in_tail w' hw' (by simp [w', Walk.prependPredecessor, Walk.tail, ←Walk.mem_walk_iff, hb])
     let cyc := (w'.tail.takeUntil (w'.1.head hw')).prependPredecessor b hb'
     simp only [reachableFromCycle]
